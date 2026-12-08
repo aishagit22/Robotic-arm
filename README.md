@@ -32,32 +32,32 @@ Send a goal:
 ```bash
 ros2 action send_goal /pick_and_place arm_interfaces/action/PickAndPlace "{pick_pose: {position: {x: 0.1, y: 0.0, z: 0.2}}, drop_pose: {position: {x: 0.2, y: 0.1, z: 0.05}}}" --feedback
 ```
-Positions are in metres in the `base_link` frame, which is 4 cm above the ground. Orientation is ignored.
+Positions are in metres in the `base_link` frame, which is 3.55 cm above the ground. Orientation is ignored.
 
 ## DH parameters (standard convention)
 | i | theta | d (m) | a (m) | alpha |
 |---|---|---|---|---|
-| 1 | q1 | 0.16 | 0 | -90° |
-| 2 | q2 - 90° | 0 | 0.15 | 0 |
-| 3 | q3 | 0 | 0.09 | 0 |
+| 1 | q1 | 0.1355 | 0 | -90° |
+| 2 | q2 - 90° | 0 | 0.128 | 0 |
+| 3 | q3 | 0 | 0.07 | 0 |
 | 4 | q4 | 0 | 0.11 | 0 |
 
-`d1` is measured from `base_link` to joint 2 (0.04 + 0.12). The last length is joint 4 to the fingertip (0.06 + 0.05).
+`d1` is measured from `base_link` to joint 2 (0.0355 + 0.10). The last length is joint 4 to the fingertip (0.06 + 0.05).
 Each transform is `Rz(theta) Tz(d) Tx(a) Rx(alpha)`, and `T = T1 T2 T3 T4`.
 
 ## Forward kinematics
 With angles measured from vertical:
 
-    r = 0.15 sin(q2) + 0.09 sin(q2+q3) + 0.11 sin(q2+q3+q4)
-    z = 0.16 + 0.15 cos(q2) + 0.09 cos(q2+q3) + 0.11 cos(q2+q3+q4)
+    r = 0.128 sin(q2) + 0.07 sin(q2+q3) + 0.11 sin(q2+q3+q4)
+    z = 0.1355 + 0.128 cos(q2) + 0.07 cos(q2+q3) + 0.11 cos(q2+q3+q4)
     x = r cos(q1),  y = r sin(q1)
 
 ## Inverse kinematics
 1. `q1 = atan2(y, x)` (the arm can also face backwards and reach over).
 2. Choose the tool angle `phi = q2+q3+q4`, starting at 180° (pointing down) and decreasing by 1° until a solution fits.
-3. Find the wrist: `wr = r - 0.11 sin(phi)`, `wz = z - 0.16 - 0.11 cos(phi)`.
-4. Law of cosines: `D = (wr² + wz² - 0.15² - 0.09²) / (2·0.15·0.09)`. If `|D| > 1` this `phi` cannot reach; otherwise `q3 = ±acos(D)`.
-5. `q2 = atan2(wr, wz) - atan2(0.09 sin(q3), 0.15 + 0.09 cos(q3))`
+3. Find the wrist: `wr = r - 0.11 sin(phi)`, `wz = z - 0.1355 - 0.11 cos(phi)`.
+4. Law of cosines: `D = (wr² + wz² - 0.128² - 0.07²) / (2·0.128·0.07)`. If `|D| > 1` this `phi` cannot reach; otherwise `q3 = ±acos(D)`.
+5. `q2 = atan2(wr, wz) - atan2(0.07 sin(q3), 0.128 + 0.07 cos(q3))`
 6. `q4 = phi - q2 - q3`
 7. Keep the first solution inside the joint limits. If none exists, the goal is aborted.
 

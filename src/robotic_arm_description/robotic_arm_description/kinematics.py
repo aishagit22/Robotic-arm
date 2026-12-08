@@ -4,9 +4,9 @@ Joint 1 turns about Z. Joints 2-4 pitch about Y. Angles 0 = straight up.
 """
 import math
 
-SHOULDER_Z = 0.04 + 0.12   # base_link origin to joint2
-L2 = 0.15                  # joint2 to joint3
-L3 = 0.09                  # joint3 to joint4
+SHOULDER_Z = 0.0355 + 0.10   # base_link origin to joint2
+L2 = 0.128                 # joint2 to joint3
+L3 = 0.07                  # joint3 to joint4
 TOOL = 0.06 + 0.05         # joint4 to fingertip
 
 LIMITS = [(-3.14, 3.14), (-1.57, 1.57), (-1.57, 1.57), (-1.57, 1.57)]

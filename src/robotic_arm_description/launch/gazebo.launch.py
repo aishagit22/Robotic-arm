@@ -45,7 +45,7 @@ def generate_launch_description():
                     '-name', 'robotic_arm',
                     '-x', '2',
                     '-y', '0',
-                    '-z', '0.04',
+                    '-z', '0.0355',
                     '-world', 'shapes'
                 ],
                 output='screen'
