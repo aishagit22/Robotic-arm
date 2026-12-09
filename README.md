@@ -72,7 +72,7 @@ With angles measured from vertical:
 Because several joint combinations can reach one point, IK(FK(q)) gives the same position but not always the same angles.
 
 ## Hardware
-Transport: USB serial (pyserial), 115200 baud. Firmware: `firmware/arm_servos/arm_servos.ino` (Arduino IDE; ESP32 also needs the ESP32Servo library). Not yet tested on a physical board.
+Transport: USB serial (pyserial), 115200 baud. Firmware: `firmware/arm_servos/arm_servos.ino` (Arduino IDE; ESP32 also needs the ESP32Servo library). Tested on an Arduino Uno with 2 SG90 servos (joint1 on pin 3, joint2 on pin 5), powered from the Arduino 5V pin. Only these two servos were connected; the other pins are defined in the firmware for a full arm.
 
 Message format, one line per command:
 - `A,j1,j2,j3,j4,ms`: arm angles in degrees and move time
@@ -95,3 +95,5 @@ Run the bridge (without a board it prints the lines only):
 ros2 run robotic_arm_description hardware_bridge.py --ros-args -p port:=/dev/ttyUSB0
 ```
 An Arduino Uno often appears as `/dev/ttyACM0`.
+## Demo video
+[Watch the Lab 3 demo](https://drive.google.com/file/d/1wPt1zJqvSndHdkrmBVygALKI5AsD9Iy7/view?usp=drivesdk)
