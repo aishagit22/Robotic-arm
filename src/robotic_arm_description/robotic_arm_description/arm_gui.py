@@ -21,7 +21,7 @@ class ArmGUI(Node):
         self.root.title("Robotic Arm Control")
 
         self.joint_limits = [
-            (-3.14, 3.14),
+            (-1.57, 1.57),
             (-1.57, 1.57),
             (-1.57, 1.57),
             (-1.57, 1.57)

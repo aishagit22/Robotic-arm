@@ -7,6 +7,7 @@ The course handout targets Jazzy; this project was built on ROS 2 Humble (Ubuntu
 ## Packages
 - `robotic_arm_description`: URDF, launch files, controllers, GUI, publisher, kinematics, action server, hardware bridge
 - `arm_interfaces`: `PickAndPlace.action`
+- `robotic_arm_moveit`: MoveIt 2 configuration (bonus)
 
 ## Build
 ```bash
@@ -33,6 +34,13 @@ Send a goal:
 ros2 action send_goal /pick_and_place arm_interfaces/action/PickAndPlace "{pick_pose: {position: {x: 0.1, y: 0.0, z: 0.2}}, drop_pose: {position: {x: 0.2, y: 0.1, z: 0.05}}}" --feedback
 ```
 Positions are in metres in the `base_link` frame, which is 3.55 cm above the ground. Orientation is ignored.
+
+## MoveIt 2 (bonus)
+With Gazebo running:
+```bash
+ros2 launch robotic_arm_moveit moveit.launch.py
+```
+In the MotionPlanning panel, open the Planning tab, set Goal State to `ready` and click Plan & Execute. MoveIt is used on its own here; the action server uses the custom kinematics below.
 
 ## DH parameters (standard convention)
 | i | theta | d (m) | a (m) | alpha |
@@ -64,4 +72,26 @@ With angles measured from vertical:
 Because several joint combinations can reach one point, IK(FK(q)) gives the same position but not always the same angles.
 
 ## Hardware
-Not finished yet. `hardware_bridge.py` converts angles to servo degrees and prints them. Transport, message format, firmware and pin table are still to be added.
+Transport: USB serial (pyserial), 115200 baud. Firmware: `firmware/arm_servos/arm_servos.ino` (Arduino IDE; ESP32 also needs the ESP32Servo library). Not yet tested on a physical board.
+
+Message format, one line per command:
+- `A,j1,j2,j3,j4,ms`: arm angles in degrees and move time
+- `G,angle,ms`: gripper angle and move time
+
+Servo degrees = joint degrees + 90, clamped to 0-180. The GUI limits joint 1 to ±90° to match the servo range; other commands beyond it are clamped on the real servo.
+
+| Servo | Arduino pin | ESP32 pin |
+|---|---|---|
+| joint1 (base) | 3 | 13 |
+| joint2 | 5 | 14 |
+| joint3 | 6 | 27 |
+| joint4 | 9 | 26 |
+| gripper | 10 | 25 |
+
+Power the servos from a suitable external supply and connect its ground to the board ground.
+
+Run the bridge (without a board it prints the lines only):
+```bash
+ros2 run robotic_arm_description hardware_bridge.py --ros-args -p port:=/dev/ttyUSB0
+```
+An Arduino Uno often appears as `/dev/ttyACM0`.
